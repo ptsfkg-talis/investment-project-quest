@@ -14,6 +14,50 @@
   #finalPanel .buttons{display:none!important}
   .wrap{max-width:none;padding:0}
 }
+
+    .visual-scene{
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:linear-gradient(180deg,#f8fbff,#eef3fb);
+      padding:14px;
+      margin:14px 0 18px;
+      overflow:hidden;
+    }
+    .visual-scene svg{width:100%;height:auto;display:block}
+    .route{position:relative}
+    .route::before{
+      content:"";
+      position:absolute;
+      left:4%; right:4%; top:70px;
+      height:4px;
+      background:linear-gradient(90deg,#cdd7eb,#a9bce6);
+      z-index:0;
+      border-radius:10px;
+    }
+    .station{z-index:1}
+    .station .icon{
+      width:52px;height:52px;margin:0 auto 7px;
+      border-radius:16px;
+      display:grid;place-items:center;
+      background:#f0f4fb;
+      border:1px solid var(--line);
+      font-size:30px;
+    }
+    .station.current .icon{background:#dfe8ff}
+    .station.done .icon{background:#e8f7ee}
+    .journey-note{
+      display:flex;gap:10px;align-items:center;
+      padding:10px 12px;border-radius:12px;
+      background:#f8fafc;border:1px solid var(--line);
+      margin:12px 0;
+    }
+    .journey-note .avatar{
+      width:38px;height:38px;border-radius:50%;
+      background:var(--accent);color:#fff;
+      display:grid;place-items:center;font-size:20px;
+      flex:0 0 auto;
+    }
+
 </style>
 </head>
 <body><div class="wrap">
@@ -43,7 +87,24 @@ const stations=[
 const state={i:0,unlocked:0,ans:Array(8).fill(''),pick:Array(8).fill(null),budget:10,ret:15,risk:50,v:50}; const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function recompute(){state.budget=10;state.ret=15;state.risk=50;state.v=50;state.pick.forEach((p,i)=>{if(p!==null){const e=stations[i].opts[p][1];state.budget+=e.b;state.ret+=e.r;state.risk+=e.k;state.v+=e.v}});state.budget=Math.max(1,state.budget);state.ret=clamp(state.ret,-10,50);state.risk=clamp(state.risk,0,100);state.v=clamp(state.v,0,100);$('mBudget').textContent=state.budget.toFixed(1).replace('.',',')+' млн грн';$('mReturn').textContent=Math.round(state.ret)+'%';$('mRisk').textContent=Math.round(state.risk)+'/100';$('mViability').textContent=Math.round(state.v)+'/100';$('riskBar').style.width=state.risk+'%';$('vBar').style.width=state.v+'%'}
 function route(){const r=$('route');r.innerHTML='';stations.forEach((s,i)=>{const d=document.createElement('div');d.className='station'+(i===state.i?' current':'')+(i<state.unlocked||state.ans[i]?' done':'')+(i>state.unlocked?' locked':'');d.innerHTML=`<div class="num">${i+1}</div><div class="icon">${s.icon}</div><div class="station-title">${s.title}</div><div class="station-sub">${i>state.unlocked?'Закрито':(i<state.unlocked?'Пройдено':'Поточна станція')}</div>`;r.appendChild(d)})}
-function render(){recompute();route();const s=stations[state.i];$('stageLabel').textContent='Станція '+(state.i+1);$('stageTitle').textContent=s.title;$('stageBadge').textContent=(state.i+1)+' / 8';$('story').textContent=s.story;$('questionLabel').textContent=s.q;$('hint').textContent=s.hint;$('answer').value=state.ans[state.i];$('choices').innerHTML='';s.opts.forEach((o,j)=>{const b=document.createElement('button');b.type='button';b.className='choice'+(state.pick[state.i]===j?' active':'');b.textContent=o[0];b.onclick=()=>{state.pick[state.i]=j;render()};$('choices').appendChild(b)});const p=state.pick[state.i];if(p!==null){$('effect').style.display='block';$('effect').textContent='Наслідок рішення: '+s.opts[p][2]}else $('effect').style.display='none';$('completeBtn').textContent=state.i===7?'Завершити маршрут 🏁':'Завершити станцію →';$('message').textContent=''}
+
+function sceneSvg(i){
+  const scenes = [
+`<svg viewBox="0 0 760 250"><rect width="760" height="250" rx="24" fill="#eef4ff"/><circle cx="140" cy="110" r="62" fill="#fff4c7"/><path d="M140 65 C110 65 95 86 95 108 C95 132 113 143 121 154 L159 154 C167 143 185 132 185 108 C185 86 170 65 140 65Z" fill="#ffd85a" stroke="#a97c00" stroke-width="3"/><rect x="121" y="154" width="38" height="17" rx="5" fill="#6f7c91"/><rect x="280" y="62" width="165" height="125" rx="16" fill="#fff" stroke="#b7c5df"/><rect x="308" y="88" width="110" height="13" rx="6" fill="#2457d6"/><rect x="308" y="115" width="82" height="10" rx="5" fill="#b7c5df"/><rect x="308" y="138" width="104" height="10" rx="5" fill="#b7c5df"/><circle cx="565" cy="125" r="55" fill="#e7f7ed"/><path d="M540 135 L560 155 L600 100" fill="none" stroke="#2e8b57" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+`<svg viewBox="0 0 760 250"><rect width="760" height="250" rx="24" fill="#f3f6fb"/><rect x="70" y="125" width="250" height="70" rx="8" fill="#c9d4e8"/><rect x="95" y="90" width="65" height="105" fill="#aebcd3"/><rect x="180" y="70" width="90" height="125" fill="#bcc9df"/><circle cx="455" cy="118" r="60" fill="#fff7dd" stroke="#d3a323" stroke-width="3"/><text x="455" y="130" text-anchor="middle" font-size="46" font-family="Arial" fill="#a66f00">₴</text><rect x="545" y="65" width="130" height="125" rx="16" fill="#fff" stroke="#b7c5df"/></svg>`,
+`<svg viewBox="0 0 760 250"><rect width="760" height="250" rx="24" fill="#f6f8fb"/><circle cx="120" cy="120" r="55" fill="#e9f0ff"/><path d="M120 80 V120 L150 140" fill="none" stroke="#2457d6" stroke-width="8" stroke-linecap="round"/><rect x="235" y="70" width="110" height="115" rx="14" fill="#fff" stroke="#c3cedf"/><circle cx="470" cy="120" r="48" fill="#e8f7ee"/><text x="470" y="132" text-anchor="middle" font-size="40" font-family="Arial" fill="#2e8b57">₴</text><path d="M535 160 C580 120 615 100 675 92" stroke="#2457d6" stroke-width="6" fill="none"/></svg>`,
+`<svg viewBox="0 0 760 250"><rect width="760" height="250" rx="24" fill="#eef4ff"/><rect x="70" y="85" width="150" height="95" rx="14" fill="#fff" stroke="#b7c5df"/><path d="M85 95 L145 60 L205 95" fill="#dce6fa" stroke="#7d9ce0" stroke-width="3"/><circle cx="375" cy="125" r="55" fill="#fff4c7"/><text x="375" y="138" text-anchor="middle" font-size="44" font-family="Arial" fill="#a66f00">₴</text><circle cx="600" cy="100" r="34" fill="#e8f7ee"/><circle cx="650" cy="150" r="34" fill="#e8f7ee"/><circle cx="550" cy="155" r="34" fill="#e8f7ee"/></svg>`,
+`<svg viewBox="0 0 760 250"><rect width="760" height="250" rx="24" fill="#f8f7f4"/><rect x="70" y="55" width="240" height="150" rx="16" fill="#fff" stroke="#c9ced6"/><rect x="90" y="75" width="52" height="32" fill="#dff3e5"/><rect x="145" y="75" width="52" height="32" fill="#f3edbd"/><rect x="200" y="75" width="52" height="32" fill="#f6c8b8"/><rect x="255" y="75" width="35" height="32" fill="#ef9d8f"/><rect x="145" y="110" width="52" height="32" fill="#f3edbd"/><rect x="200" y="110" width="52" height="32" fill="#f3b7a7"/><rect x="255" y="110" width="35" height="32" fill="#e78075"/><circle cx="560" cy="120" r="62" fill="#fff0ed"/><path d="M560 70 L610 165 H510 Z" fill="#f8c2b9" stroke="#c2413b" stroke-width="4"/></svg>`,
+`<svg viewBox="0 0 760 250"><rect width="760" height="250" rx="24" fill="#eef7f1"/><path d="M185 55 C250 70 290 82 290 82 V135 C290 177 250 203 185 220 C120 203 80 177 80 135 V82 C80 82 120 70 185 55Z" fill="#dbeee3" stroke="#2e8b57" stroke-width="4"/><path d="M145 136 L176 166 L230 105" fill="none" stroke="#2e8b57" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><rect x="390" y="70" width="240" height="115" rx="18" fill="#fff" stroke="#b7c5df"/></svg>`,
+`<svg viewBox="0 0 760 250"><rect width="760" height="250" rx="24" fill="#f5f3fb"/><path d="M70 180 L150 125 L230 155 L315 80 L390 120 L470 70" fill="none" stroke="#2457d6" stroke-width="6"/><path d="M470 70 L540 140 L620 95 L690 165" fill="none" stroke="#c2413b" stroke-width="6"/><path d="M520 45 C545 22 575 35 583 57 C604 40 638 48 646 75 C672 78 682 103 665 120 H530 C510 106 507 75 528 63Z" fill="#c9c2e8"/><path d="M570 123 L550 160 H575 L560 198 L615 145 H590 L610 123Z" fill="#d99c32"/></svg>`,
+`<svg viewBox="0 0 760 250"><rect width="760" height="250" rx="24" fill="#f5f8ff"/><rect x="70" y="68" width="190" height="115" rx="18" fill="#fff" stroke="#b7c5df"/><rect x="95" y="92" width="140" height="15" rx="6" fill="#2457d6"/><circle cx="440" cy="124" r="58" fill="#e8f7ee"/><path d="M410 125 L434 150 L477 98" fill="none" stroke="#2e8b57" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M520 125 H650" stroke="#7d9ce0" stroke-width="5"/></svg>`
+  ];
+  return scenes[i] || scenes[0];
+}
+
+function render(){recompute();route();const s=stations[state.i];$('stageLabel').textContent='Станція '+(state.i+1);$('stageTitle').textContent=s.title;$('stageBadge').textContent=(state.i+1)+' / 8';$('story').textContent=s.story;
+$('visualScene').innerHTML=sceneSvg(state.i);
+$('journeyText').textContent='Пройдено станцій: '+state.i+' із 8. Наступна станція відкриється після вашого рішення.';$('questionLabel').textContent=s.q;$('hint').textContent=s.hint;$('answer').value=state.ans[state.i];$('choices').innerHTML='';s.opts.forEach((o,j)=>{const b=document.createElement('button');b.type='button';b.className='choice'+(state.pick[state.i]===j?' active':'');b.textContent=o[0];b.onclick=()=>{state.pick[state.i]=j;render()};$('choices').appendChild(b)});const p=state.pick[state.i];if(p!==null){$('effect').style.display='block';$('effect').textContent='Наслідок рішення: '+s.opts[p][2]}else $('effect').style.display='none';$('completeBtn').textContent=state.i===7?'Завершити маршрут 🏁':'Завершити станцію →';$('message').textContent=''}
 function finish(){recompute();let verdict,text,cls;if(state.v>=70&&state.risk<=45&&state.ret>=14){verdict='ПРОЄКТ ЖИТТЄЗДАТНИЙ';text='Проєкт має достатньо сильний баланс між очікуваною дохідністю та ризиком.';cls='good'}else if(state.v>=45&&state.risk<=70){verdict='ПОТРЕБУЄ ДООПРАЦЮВАННЯ';text='Проєкт має потенціал, але окремі параметри або ризики потребують коригування.';cls='mid'}else{verdict='НАДТО РИЗИКОВИЙ';text='Поточна конфігурація має слабке співвідношення ризику та очікуваної вигоди.';cls='bad'}$('verdict').className='verdict '+cls;$('verdict').textContent=verdict;$('verdictText').textContent=text;$('fBudget').textContent=state.budget.toFixed(1).replace('.',',')+' млн грн';$('fReturn').textContent=Math.round(state.ret)+'%';$('fRisk').textContent=Math.round(state.risk)+'/100';$('fViability').textContent=Math.round(state.v)+'/100';const p=$('passport');p.innerHTML='';[['Студент',$('studentName').value||'—'],['Група',$('studentGroup').value||'—'],['Назва проєкту',$('projectName').value||'—']].forEach(x=>{const d=document.createElement('div');d.className='passport-card';d.innerHTML=`<small>${x[0]}</small><div><strong>${x[1]}</strong></div>`;p.appendChild(d)});stations.forEach((s,i)=>{const d=document.createElement('div');d.className='passport-card';d.innerHTML=`<small>Станція ${i+1}: ${s.title}</small><div><strong>${s.opts[state.pick[i]][0]}</strong></div><div style="margin-top:7px">${state.ans[i]}</div>`;p.appendChild(d)});$('finalPanel').style.display='block';$('finalPanel').scrollIntoView({behavior:'smooth'})}
 $('completeBtn').onclick=()=>{const a=$('answer').value.trim();if(state.pick[state.i]===null||a.length<8){$('message').textContent='Оберіть рішення та коротко його обґрунтуйте.';return}state.ans[state.i]=a;if(state.i<7){state.unlocked=Math.max(state.unlocked,state.i+1);state.i++;render();$('gamePanel').scrollIntoView({behavior:'smooth'})}else finish()};$('resetBtn').onclick=()=>{state.i=0;state.unlocked=0;state.ans.fill('');state.pick.fill(null);$('studentName').value='';$('studentGroup').value='';$('projectName').value='';$('finalPanel').style.display='none';render()};
 
