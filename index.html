@@ -21,7 +21,13 @@
 <section class="panel"><div class="metrics"><div class="metric"><small>Бюджет</small><strong id="mBudget">10,0 млн грн</strong></div><div class="metric"><small>Дохідність</small><strong id="mReturn">15%</strong></div><div class="metric"><small>Ризик</small><strong id="mRisk">50/100</strong><div class="bar risk"><span id="riskBar" style="width:50%"></span></div></div><div class="metric"><small>Життєздатність</small><strong id="mViability">50/100</strong><div class="bar"><span id="vBar" style="width:50%"></span></div></div></div></section>
 <section class="panel"><h2>Маршрут</h2><div class="route" id="route"></div></section>
 <section class="panel" id="gamePanel"><div class="stage-head"><div><div id="stageLabel"></div><h2 id="stageTitle"></h2></div><div class="badge" id="stageBadge"></div></div><p id="story"></p><div class="choices" id="choices"></div><div class="effect" id="effect" style="display:none"></div><label id="questionLabel" for="answer"></label><textarea id="answer" placeholder="Коротко обґрунтуйте рішення..."></textarea><div id="hint" style="color:var(--muted);font-size:13px"></div><div class="buttons"><button class="action primary" id="completeBtn">Завершити станцію →</button><button class="action secondary" id="resetBtn">Почати заново</button></div><div class="error" id="message"></div></section>
-<section class="panel final" id="finalPanel"><h2>🏁 Фініш: рішення інвестиційного комітету</h2><div id="verdict" class="verdict"></div><p id="verdictText"></p><div class="metrics"><div class="metric"><small>Фінальний бюджет</small><strong id="fBudget"></strong></div><div class="metric"><small>Дохідність</small><strong id="fReturn"></strong></div><div class="metric"><small>Ризик</small><strong id="fRisk"></strong></div><div class="metric"><small>Життєздатність</small><strong id="fViability"></strong></div></div><h3>Паспорт проєкту</h3><div class="passport" id="passport"></div></section>
+<section class="panel final" id="finalPanel"><h2>🏁 Фініш: рішення інвестиційного комітету</h2><div id="verdict" class="verdict"></div><p id="verdictText"></p><div class="metrics"><div class="metric"><small>Фінальний бюджет</small><strong id="fBudget"></strong></div><div class="metric"><small>Дохідність</small><strong id="fReturn"></strong></div><div class="metric"><small>Ризик</small><strong id="fRisk"></strong></div><div class="metric"><small>Життєздатність</small><strong id="fViability"></strong></div></div><h3>Паспорт проєкту</h3><div class="passport" id="passport"></div>
+<div class="buttons" style="margin-top:20px">
+  <button class="action primary" id="savePngBtn">Зберегти картку PNG</button>
+  <button class="action secondary" id="printPdfBtn">Зберегти / друкувати PDF</button>
+</div>
+<div style="color:var(--muted);font-size:13px;margin-top:10px">PNG можна завантажити в Moodle або Padlet. Для PDF у вікні друку оберіть «Зберегти як PDF».</div>
+</section>
 </div>
 <script>
 const stations=[
@@ -39,5 +45,50 @@ function recompute(){state.budget=10;state.ret=15;state.risk=50;state.v=50;state
 function route(){const r=$('route');r.innerHTML='';stations.forEach((s,i)=>{const d=document.createElement('div');d.className='station'+(i===state.i?' current':'')+(i<state.unlocked||state.ans[i]?' done':'')+(i>state.unlocked?' locked':'');d.innerHTML=`<div class="num">${i+1}</div><div class="icon">${s.icon}</div><div class="station-title">${s.title}</div><div class="station-sub">${i>state.unlocked?'Закрито':(i<state.unlocked?'Пройдено':'Поточна станція')}</div>`;r.appendChild(d)})}
 function render(){recompute();route();const s=stations[state.i];$('stageLabel').textContent='Станція '+(state.i+1);$('stageTitle').textContent=s.title;$('stageBadge').textContent=(state.i+1)+' / 8';$('story').textContent=s.story;$('questionLabel').textContent=s.q;$('hint').textContent=s.hint;$('answer').value=state.ans[state.i];$('choices').innerHTML='';s.opts.forEach((o,j)=>{const b=document.createElement('button');b.type='button';b.className='choice'+(state.pick[state.i]===j?' active':'');b.textContent=o[0];b.onclick=()=>{state.pick[state.i]=j;render()};$('choices').appendChild(b)});const p=state.pick[state.i];if(p!==null){$('effect').style.display='block';$('effect').textContent='Наслідок рішення: '+s.opts[p][2]}else $('effect').style.display='none';$('completeBtn').textContent=state.i===7?'Завершити маршрут 🏁':'Завершити станцію →';$('message').textContent=''}
 function finish(){recompute();let verdict,text,cls;if(state.v>=70&&state.risk<=45&&state.ret>=14){verdict='ПРОЄКТ ЖИТТЄЗДАТНИЙ';text='Проєкт має достатньо сильний баланс між очікуваною дохідністю та ризиком.';cls='good'}else if(state.v>=45&&state.risk<=70){verdict='ПОТРЕБУЄ ДООПРАЦЮВАННЯ';text='Проєкт має потенціал, але окремі параметри або ризики потребують коригування.';cls='mid'}else{verdict='НАДТО РИЗИКОВИЙ';text='Поточна конфігурація має слабке співвідношення ризику та очікуваної вигоди.';cls='bad'}$('verdict').className='verdict '+cls;$('verdict').textContent=verdict;$('verdictText').textContent=text;$('fBudget').textContent=state.budget.toFixed(1).replace('.',',')+' млн грн';$('fReturn').textContent=Math.round(state.ret)+'%';$('fRisk').textContent=Math.round(state.risk)+'/100';$('fViability').textContent=Math.round(state.v)+'/100';const p=$('passport');p.innerHTML='';[['Студент',$('studentName').value||'—'],['Група',$('studentGroup').value||'—'],['Назва проєкту',$('projectName').value||'—']].forEach(x=>{const d=document.createElement('div');d.className='passport-card';d.innerHTML=`<small>${x[0]}</small><div><strong>${x[1]}</strong></div>`;p.appendChild(d)});stations.forEach((s,i)=>{const d=document.createElement('div');d.className='passport-card';d.innerHTML=`<small>Станція ${i+1}: ${s.title}</small><div><strong>${s.opts[state.pick[i]][0]}</strong></div><div style="margin-top:7px">${state.ans[i]}</div>`;p.appendChild(d)});$('finalPanel').style.display='block';$('finalPanel').scrollIntoView({behavior:'smooth'})}
-$('completeBtn').onclick=()=>{const a=$('answer').value.trim();if(state.pick[state.i]===null||a.length<8){$('message').textContent='Оберіть рішення та коротко його обґрунтуйте.';return}state.ans[state.i]=a;if(state.i<7){state.unlocked=Math.max(state.unlocked,state.i+1);state.i++;render();$('gamePanel').scrollIntoView({behavior:'smooth'})}else finish()};$('resetBtn').onclick=()=>{state.i=0;state.unlocked=0;state.ans.fill('');state.pick.fill(null);$('studentName').value='';$('studentGroup').value='';$('projectName').value='';$('finalPanel').style.display='none';render()};render();
+$('completeBtn').onclick=()=>{const a=$('answer').value.trim();if(state.pick[state.i]===null||a.length<8){$('message').textContent='Оберіть рішення та коротко його обґрунтуйте.';return}state.ans[state.i]=a;if(state.i<7){state.unlocked=Math.max(state.unlocked,state.i+1);state.i++;render();$('gamePanel').scrollIntoView({behavior:'smooth'})}else finish()};$('resetBtn').onclick=()=>{state.i=0;state.unlocked=0;state.ans.fill('');state.pick.fill(null);$('studentName').value='';$('studentGroup').value='';$('projectName').value='';$('finalPanel').style.display='none';render()};
+
+function downloadPng(){
+  const name=($('studentName').value||'Студент').trim();
+  const group=($('studentGroup').value||'—').trim();
+  const project=($('projectName').value||'Інвестиційний проєкт').trim();
+  const verdict=$('verdict').textContent||'Результат';
+  const rows=stations.map((s,i)=>({title:`Станція ${i+1}: ${s.title}`,choice:s.opts[state.pick[i]][0],answer:state.ans[i]}));
+  const canvas=document.createElement('canvas');
+  const W=1400, pad=80, contentW=W-pad*2;
+  const test=canvas.getContext('2d');
+  test.font='24px Arial';
+  function lines(text,maxW){
+    const words=String(text||'—').split(/\s+/), out=[]; let line='';
+    words.forEach(w=>{const t=(line?line+' ':'')+w;if(test.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});
+    if(line)out.push(line); return out;
+  }
+  let H=640;
+  rows.forEach(r=>{H+=120+lines(r.answer,contentW-80).length*34});
+  canvas.width=W; canvas.height=Math.max(H,1600);
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#17305f';ctx.fillRect(0,0,W,220);
+  ctx.fillStyle='#fff';ctx.font='bold 58px Arial';ctx.fillText('INVESTMENT PROJECT QUEST',pad,95);
+  ctx.font='30px Arial';ctx.fillText('Підсумкова картка інвестиційного проєкту',pad,150);
+  let y=285;
+  ctx.fillStyle='#162033';ctx.font='bold 36px Arial';ctx.fillText(project,pad,y);y+=52;
+  ctx.font='26px Arial';ctx.fillText('Студент: '+name,pad,y);y+=40;ctx.fillText('Група: '+group,pad,y);y+=58;
+  ctx.fillStyle=verdict.includes('ЖИТТЄЗДАТНИЙ')?'#17693d':(verdict.includes('ДООПРАЦЮВАННЯ')?'#9a5b00':'#9f2f29');ctx.font='bold 34px Arial';ctx.fillText(verdict,pad,y);y+=65;
+  const metrics=[['Бюджет',$('fBudget').textContent],['Дохідність',$('fReturn').textContent],['Ризик',$('fRisk').textContent],['Життєздатність',$('fViability').textContent]];
+  const bw=285,gap=25;
+  metrics.forEach((m,i)=>{const x=pad+i*(bw+gap);ctx.fillStyle='#f6f8fb';ctx.fillRect(x,y,bw,112);ctx.strokeStyle='#d9e0ea';ctx.strokeRect(x,y,bw,112);ctx.fillStyle='#667085';ctx.font='21px Arial';ctx.fillText(m[0],x+16,y+34);ctx.fillStyle='#162033';ctx.font='bold 29px Arial';ctx.fillText(m[1],x+16,y+76)}); y+=155;
+  ctx.fillStyle='#162033';ctx.font='bold 31px Arial';ctx.fillText('Маршрут проєкту',pad,y);y+=42;
+  rows.forEach(r=>{
+    const ls=lines(r.answer,contentW-80), boxH=105+ls.length*34;
+    ctx.fillStyle='#f9fbfe';ctx.fillRect(pad,y,contentW,boxH);ctx.strokeStyle='#d9e0ea';ctx.strokeRect(pad,y,contentW,boxH);
+    ctx.fillStyle='#2457d6';ctx.font='bold 24px Arial';ctx.fillText(r.title+' — '+r.choice,pad+24,y+36);
+    ctx.fillStyle='#25324a';ctx.font='23px Arial';let ty=y+74;ls.forEach(line=>{ctx.fillText(line,pad+24,ty);ty+=34}); y+=boxH+18;
+  });
+  const a=document.createElement('a');
+  a.download=(project+'_'+name).replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'_')+'.png';
+  a.href=canvas.toDataURL('image/png');a.click();
+}
+$('savePngBtn').onclick=downloadPng;
+$('printPdfBtn').onclick=()=>window.print();
+render();
 </script></body></html>
